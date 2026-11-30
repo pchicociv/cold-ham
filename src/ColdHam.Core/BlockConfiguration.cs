@@ -12,6 +12,8 @@ public sealed class BlockConfiguration
 
     public int BeepIntervalMinutes { get; set; } = 1;
 
+    public BeepSound BeepSound { get; set; } = BeepSound.DigitalWatch;
+
     public List<string> Websites { get; set; } = [];
 
     public List<string> AllowedWebsites { get; set; } = [];
@@ -28,6 +30,15 @@ public sealed class BlockConfiguration
     // Kept only to read version 1 settings. The store clears it before its next save.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ManualBlockEnabled { get; set; }
+}
+
+public enum BeepSound
+{
+    DigitalWatch = 0,
+    SoftTone = 1,
+    Bell = 2,
+    RisingNotes = 3,
+    Windows = 4
 }
 
 public enum WebsiteBlockingMode

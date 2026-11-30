@@ -64,7 +64,12 @@ public partial class MainWindow : Window
         ActivityList.ItemsSource = _activity;
         _timer.Tick += Timer_Tick;
         _beepTimer.Tick += BeepTimer_Tick;
-        Closed += (_, _) => _beepTimer.Stop();
+        Closed += (_, _) =>
+        {
+            _beepTimer.Stop();
+            _beepPlayer.Stream?.Dispose();
+            _beepPlayer.Dispose();
+        };
         InitializeUpdates();
     }
 
@@ -99,6 +104,7 @@ public partial class MainWindow : Window
 
             PopulateSchedule(_configuration.Schedule);
             BeepMinutesInput.Text = _configuration.BeepIntervalMinutes.ToString(CultureInfo.InvariantCulture);
+            BeepSoundSelector.SelectedValue = _configuration.BeepSound;
             OnlyAllowedWebsitesToggle.IsChecked = _configuration.WebsiteMode == WebsiteBlockingMode.AllowListedSites;
             _loading = false;
             AddActivity(LocalizedText.Format("ConfigurationLoadedFrom", _store.FilePath));

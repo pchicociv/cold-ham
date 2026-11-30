@@ -25,6 +25,7 @@ var tests = new (string Name, Func<Task> Run)[]
     ("rejects hosts-file rule injection", RejectHostsInjection),
     ("round-trips configuration", RoundTripConfiguration),
     ("accepts positive whole-minute beep intervals", ValidateBeepInterval),
+    ("tracks time to the next beep and skips missed repeats", TestBeepCountdown),
     ("loads old settings and persists only valid beep intervals", PersistBeepInterval),
     ("preserves hosts content exactly", ReliabilityTests.ExactHostsContent),
     ("rejects ambiguous hosts markers", ReliabilityTests.InvalidMarkers),
@@ -211,6 +212,27 @@ static Task ValidateBeepInterval()
     return Task.CompletedTask;
 }
 
+static Task TestBeepCountdown()
+{
+    var clock = new BeepTestClock();
+    var countdown = new BeepCountdown(clock);
+    countdown.Start(1);
+    Equal((TimeSpan.FromMinutes(1), false), countdown.Tick());
+    clock.Advance(TimeSpan.FromMilliseconds(59999));
+    Equal((TimeSpan.FromMilliseconds(1), false), countdown.Tick());
+    clock.Advance(TimeSpan.FromMilliseconds(1));
+    Equal((TimeSpan.FromMinutes(1), true), countdown.Tick());
+    clock.Advance(TimeSpan.FromHours(4));
+    Equal((TimeSpan.FromMinutes(1), true), countdown.Tick());
+    Equal((TimeSpan.FromMinutes(1), false), countdown.Tick());
+    countdown.Start(int.MaxValue);
+    Equal((TimeSpan.FromMinutes(int.MaxValue), false), countdown.Tick());
+    countdown.Stop();
+    clock.Advance(TimeSpan.FromDays(1));
+    Equal((TimeSpan.Zero, false), countdown.Tick());
+    return Task.CompletedTask;
+}
+
 static async Task PersistBeepInterval()
 {
     var directory = Directory.CreateTempSubdirectory("ColdHam.Beep.");
@@ -222,8 +244,14 @@ static async Task PersistBeepInterval()
         await File.WriteAllTextAsync(path, """{"Version":4,"Websites":["example.com"]}""");
         var configuration = await store.LoadAsync();
         Equal(1, configuration.BeepIntervalMinutes);
+        Equal(BeepSound.DigitalWatch, configuration.BeepSound);
         configuration.BeepIntervalMinutes = 7;
-        await store.SaveAsync(configuration);
+        foreach (var sound in Enum.GetValues<BeepSound>())
+        {
+            configuration.BeepSound = sound;
+            await store.SaveAsync(configuration);
+            Equal(sound, (await store.LoadAsync()).BeepSound);
+        }
         foreach (var invalid in new[] { 0, -3 })
         {
             configuration.BeepIntervalMinutes = invalid;
@@ -237,6 +265,11 @@ static async Task PersistBeepInterval()
         var reopened = await store.LoadAsync();
         Equal(7, reopened.BeepIntervalMinutes);
         Equal("example.com", reopened.Websites.Single());
+        await File.WriteAllTextAsync(path, """{"BeepSound":999,"BeepIntervalMinutes":7,"Websites":["example.com"]}""");
+        var fallback = await store.LoadAsync();
+        Equal(BeepSound.DigitalWatch, fallback.BeepSound);
+        Equal(7, fallback.BeepIntervalMinutes);
+        Equal("example.com", fallback.Websites.Single());
     }
     finally { directory.Delete(recursive: true); }
 }
@@ -268,4 +301,12 @@ static void Equal<T>(T expected, T actual)
     {
         throw new InvalidOperationException($"Expected '{expected}', got '{actual}'.");
     }
+}
+
+sealed class BeepTestClock : TimeProvider
+{
+    private long _timestamp;
+    public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+    public override long GetTimestamp() => _timestamp;
+    public void Advance(TimeSpan duration) => _timestamp += duration.Ticks;
 }

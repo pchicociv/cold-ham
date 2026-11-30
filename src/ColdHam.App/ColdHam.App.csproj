@@ -8,11 +8,12 @@
     <RootNamespace>ColdHam.App</RootNamespace>
     <StartupObject>ColdHam.App.App</StartupObject>
     <ApplicationIcon>Assets/ColdHam.ico</ApplicationIcon>
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
     <UpdateRepositoryUrl Condition="'$(UpdateRepositoryUrl)' == ''">https://github.com/pchicociv/cold-ham</UpdateRepositoryUrl>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets/ColdHam.ico" />
+    <EmbeddedResource Include="Assets/Sounds/*.wav" />
     <ApplicationDefinition Remove="App.xaml" />
     <Page Include="App.xaml" />
     <PackageReference Include="Velopack" Version="1.2.161" />

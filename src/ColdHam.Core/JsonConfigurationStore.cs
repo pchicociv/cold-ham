@@ -112,6 +112,7 @@ public sealed class JsonConfigurationStore
             throw new InvalidDataException(LocalizedText.Get("InvalidBeepInterval"));
 
         configuration.Language = LocalizedText.NormalizeLanguage(configuration.Language);
+        if (!Enum.IsDefined(configuration.BeepSound)) configuration.BeepSound = BeepSound.DigitalWatch;
         if (configuration.Version != BlockConfiguration.CurrentVersion || configuration.Websites is null || configuration.AllowedWebsites is null || configuration.Applications is null || configuration.Schedule?.Days is null
             || !Enum.IsDefined(configuration.WebsiteMode)
             || configuration.Schedule.Days.Any(day => !Enum.IsDefined(day))

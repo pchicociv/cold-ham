@@ -1,6 +1,7 @@
 <Window x:Class="ColdHam.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="clr-namespace:ColdHam.Core;assembly=ColdHam.Core"
         Title="Cold Ham" Icon="Assets/ColdHam.ico" Height="740" Width="960" MinHeight="640" MinWidth="800"
         WindowStartupLocation="CenterScreen" Loaded="Window_Loaded" Closing="Window_Closing">
     <Grid>
@@ -87,9 +88,25 @@
                                 <TextBox x:Name="BeepMinutesInput" Width="68" AutomationProperties.Name="{DynamicResource BeepIntervalLabel}"
                                          KeyDown="BeepMinutesInput_KeyDown" LostFocus="BeepMinutesInput_LostFocus" />
                                 <TextBlock Text="min" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                <StackPanel x:Name="BeepCountdownPanel" Orientation="Horizontal" Visibility="Collapsed" Margin="20,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource NextBeepIn}" Margin="0,0,6,0" />
+                                    <TextBlock x:Name="BeepCountdownText" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" />
+                                </StackPanel>
                             </StackPanel>
                             <TextBlock x:Name="BeepValidationText" Text="{DynamicResource InvalidBeepInterval}" Visibility="Collapsed"
                                        Foreground="#B42318" Margin="0,4,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Label Content="{DynamicResource BeepSoundLabel}" Target="{Binding ElementName=BeepSoundSelector}" VerticalAlignment="Center" />
+                                <ComboBox x:Name="BeepSoundSelector" MinWidth="155" SelectedValuePath="Tag" VerticalContentAlignment="Center"
+                                          SelectionChanged="BeepSoundSelector_Changed" AutomationProperties.Name="{DynamicResource BeepSoundLabel}">
+                                    <ComboBoxItem Tag="{x:Static core:BeepSound.DigitalWatch}" Content="{DynamicResource DigitalWatchSound}" />
+                                    <ComboBoxItem Tag="{x:Static core:BeepSound.SoftTone}" Content="{DynamicResource SoftToneSound}" />
+                                    <ComboBoxItem Tag="{x:Static core:BeepSound.Bell}" Content="{DynamicResource BellSound}" />
+                                    <ComboBoxItem Tag="{x:Static core:BeepSound.RisingNotes}" Content="{DynamicResource RisingNotesSound}" />
+                                    <ComboBoxItem Tag="{x:Static core:BeepSound.Windows}" Content="{DynamicResource WindowsSound}" />
+                                </ComboBox>
+                                <Button x:Name="PreviewBeepButton" Content="{DynamicResource PreviewBeep}" Click="PreviewBeep_Click" Margin="8,0,0,0" />
+                            </StackPanel>
                         </StackPanel>
                         <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,22,0,0" Padding="0,20,0,0">
                             <StackPanel>

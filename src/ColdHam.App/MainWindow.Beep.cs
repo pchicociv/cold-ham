@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using System.Media;
 using System.Windows;
 using System.Windows.Input;
@@ -10,21 +11,74 @@ namespace ColdHam.App;
 
 public partial class MainWindow
 {
-    private readonly DispatcherTimer _beepTimer = new() { Interval = TimeSpan.FromMinutes(1) };
-    private int _minutesUntilBeep;
+    private readonly DispatcherTimer _beepTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly BeepCountdown _beepCountdown = new(TimeProvider.System);
+    private readonly SoundPlayer _beepPlayer = new();
+    private BeepSound? _loadedBeepSound;
 
     private void RestartBeepCountdown()
     {
         _beepTimer.Stop();
-        _minutesUntilBeep = _configuration.BeepIntervalMinutes;
-        if (BeepToggle.IsChecked == true) _beepTimer.Start();
+        if (BeepToggle.IsChecked != true)
+        {
+            _beepCountdown.Stop();
+            BeepCountdownPanel.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        _beepCountdown.Start(_configuration.BeepIntervalMinutes);
+        BeepCountdownPanel.Visibility = Visibility.Visible;
+        RefreshBeepCountdown();
+        _beepTimer.Start();
     }
 
-    private void BeepTimer_Tick(object? sender, EventArgs e)
+    private void BeepTimer_Tick(object? sender, EventArgs e) => RefreshBeepCountdown();
+
+    private void RefreshBeepCountdown()
     {
-        if (--_minutesUntilBeep > 0) return;
-        _minutesUntilBeep = _configuration.BeepIntervalMinutes;
-        SystemSounds.Beep.Play();
+        var (remaining, soundDue) = _beepCountdown.Tick();
+        long seconds = (long)Math.Ceiling(remaining.TotalSeconds);
+        BeepCountdownText.Text = $"{seconds / 60:00}:{seconds % 60:00}";
+        if (soundDue) PlaySelectedBeep();
+    }
+
+    private void PreviewBeep_Click(object sender, RoutedEventArgs e) => PlaySelectedBeep();
+
+    private async void BeepSoundSelector_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_loading || _loadFailed || BeepSoundSelector.SelectedValue is not BeepSound sound || sound == _configuration.BeepSound) return;
+        _configuration.BeepSound = sound;
+        await PersistConfigurationAsync();
+        UpdateStatus();
+    }
+
+    private void PlaySelectedBeep()
+    {
+        var sound = _configuration.BeepSound;
+        if (sound == BeepSound.Windows)
+        {
+            SystemSounds.Beep.Play();
+            return;
+        }
+
+        try
+        {
+            if (_loadedBeepSound != sound)
+            {
+                var stream = typeof(MainWindow).Assembly.GetManifestResourceStream($"ColdHam.App.Assets.Sounds.{sound}.wav")
+                    ?? throw new FileNotFoundException($"{sound}.wav");
+                _loadedBeepSound = null;
+                _beepPlayer.Stream?.Dispose();
+                _beepPlayer.Stream = stream;
+                _beepPlayer.Load();
+                _loadedBeepSound = sound;
+            }
+            _beepPlayer.Play();
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException or TimeoutException)
+        {
+            ReportOnce(LocalizedText.Format("BeepPlaybackFailed", error.Message));
+        }
     }
 
     private void BeepToggle_Changed(object sender, RoutedEventArgs e) => RestartBeepCountdown();

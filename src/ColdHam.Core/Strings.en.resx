@@ -976,4 +976,13 @@ The exact domain and its www variant will be allowed, without other subdomains. 
   <data name="BeepEvery" xml:space="preserve"><value>Play a beep every</value></data>
   <data name="BeepIntervalLabel" xml:space="preserve"><value>Beep interval in minutes</value></data>
   <data name="InvalidBeepInterval" xml:space="preserve"><value>Enter a whole number of minutes greater than zero.</value></data>
+  <data name="NextBeepIn" xml:space="preserve"><value>Next beep in</value></data>
+  <data name="BeepSoundLabel" xml:space="preserve"><value>Sound</value></data>
+  <data name="DigitalWatchSound" xml:space="preserve"><value>Digital watch (double beep)</value></data>
+  <data name="SoftToneSound" xml:space="preserve"><value>Soft tone</value></data>
+  <data name="BellSound" xml:space="preserve"><value>Bell</value></data>
+  <data name="RisingNotesSound" xml:space="preserve"><value>Three rising notes</value></data>
+  <data name="WindowsSound" xml:space="preserve"><value>Windows notification</value></data>
+  <data name="PreviewBeep" xml:space="preserve"><value>Preview sound</value></data>
+  <data name="BeepPlaybackFailed" xml:space="preserve"><value>Could not play the sound. {0}</value></data>
 </root>

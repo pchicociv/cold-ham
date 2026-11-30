@@ -976,4 +976,13 @@ Se permitirán el dominio exacto y su variante www, sin otros subdominios. Solo 
   <data name="BeepEvery" xml:space="preserve"><value>Emitir un pitido cada</value></data>
   <data name="BeepIntervalLabel" xml:space="preserve"><value>Intervalo del pitido en minutos</value></data>
   <data name="InvalidBeepInterval" xml:space="preserve"><value>Introduce un número entero de minutos mayor que cero.</value></data>
+  <data name="NextBeepIn" xml:space="preserve"><value>Próximo pitido en</value></data>
+  <data name="BeepSoundLabel" xml:space="preserve"><value>Sonido</value></data>
+  <data name="DigitalWatchSound" xml:space="preserve"><value>Reloj digital (pi pi)</value></data>
+  <data name="SoftToneSound" xml:space="preserve"><value>Tono suave</value></data>
+  <data name="BellSound" xml:space="preserve"><value>Campanilla</value></data>
+  <data name="RisingNotesSound" xml:space="preserve"><value>Tres notas ascendentes</value></data>
+  <data name="WindowsSound" xml:space="preserve"><value>Aviso de Windows</value></data>
+  <data name="PreviewBeep" xml:space="preserve"><value>Probar sonido</value></data>
+  <data name="BeepPlaybackFailed" xml:space="preserve"><value>No se pudo reproducir el sonido. {0}</value></data>
 </root>
