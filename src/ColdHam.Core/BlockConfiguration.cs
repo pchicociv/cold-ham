@@ -10,6 +10,8 @@ public sealed class BlockConfiguration
 
     public string Language { get; set; } = "es";
 
+    public int BeepIntervalMinutes { get; set; } = 1;
+
     public List<string> Websites { get; set; } = [];
 
     public List<string> AllowedWebsites { get; set; } = [];

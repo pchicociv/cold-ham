@@ -973,4 +973,7 @@ Se permitirán el dominio exacto y su variante www, sin otros subdominios. Solo 
   <data name="BrowserPolicyEdgeCopied" xml:space="preserve"><value>Copiado: edge://policy. Pégalo en la barra de direcciones de Edge y pulsa Intro.</value></data>
   <data name="BrowserPolicyChromeCopyFailed" xml:space="preserve"><value>No se pudo copiar la dirección. Escribe chrome://policy en la barra de direcciones de Chrome y pulsa Intro.</value></data>
   <data name="BrowserPolicyEdgeCopyFailed" xml:space="preserve"><value>No se pudo copiar la dirección. Escribe edge://policy en la barra de direcciones de Edge y pulsa Intro.</value></data>
+  <data name="BeepEvery" xml:space="preserve"><value>Emitir un pitido cada</value></data>
+  <data name="BeepIntervalLabel" xml:space="preserve"><value>Intervalo del pitido en minutos</value></data>
+  <data name="InvalidBeepInterval" xml:space="preserve"><value>Introduce un número entero de minutos mayor que cero.</value></data>
 </root>

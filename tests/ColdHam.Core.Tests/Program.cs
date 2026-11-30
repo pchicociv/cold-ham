@@ -24,6 +24,8 @@ var tests = new (string Name, Func<Task> Run)[]
     ("replaces only managed hosts section", TransformHostsFile),
     ("rejects hosts-file rule injection", RejectHostsInjection),
     ("round-trips configuration", RoundTripConfiguration),
+    ("accepts positive whole-minute beep intervals", ValidateBeepInterval),
+    ("loads old settings and persists only valid beep intervals", PersistBeepInterval),
     ("preserves hosts content exactly", ReliabilityTests.ExactHostsContent),
     ("rejects ambiguous hosts markers", ReliabilityTests.InvalidMarkers),
     ("preserves hosts bytes and encoding", ReliabilityTests.HostsBytes),
@@ -195,6 +197,48 @@ static async Task RoundTripConfiguration()
             Directory.Delete(directory, true);
         }
     }
+}
+
+static Task ValidateBeepInterval()
+{
+    foreach (var invalid in new[] { "", " ", "0", "-1", "2.5", "2,5", "text", "2147483648" })
+        Assert(!BeepInterval.TryParseMinutes(invalid, out _), $"Unexpectedly accepted '{invalid}'.");
+    foreach (var (text, expected) in new[] { ("1", 1), (" 05 ", 5), ("2147483647", int.MaxValue) })
+    {
+        Assert(BeepInterval.TryParseMinutes(text, out var minutes), $"Rejected '{text}'.");
+        Equal(expected, minutes);
+    }
+    return Task.CompletedTask;
+}
+
+static async Task PersistBeepInterval()
+{
+    var directory = Directory.CreateTempSubdirectory("ColdHam.Beep.");
+    try
+    {
+        var path = Path.Combine(directory.FullName, "settings.json");
+        var store = new JsonConfigurationStore(path);
+        Equal(1, (await store.LoadAsync()).BeepIntervalMinutes);
+        await File.WriteAllTextAsync(path, """{"Version":4,"Websites":["example.com"]}""");
+        var configuration = await store.LoadAsync();
+        Equal(1, configuration.BeepIntervalMinutes);
+        configuration.BeepIntervalMinutes = 7;
+        await store.SaveAsync(configuration);
+        foreach (var invalid in new[] { 0, -3 })
+        {
+            configuration.BeepIntervalMinutes = invalid;
+            try
+            {
+                await store.SaveAsync(configuration);
+                throw new InvalidOperationException("Saved an invalid beep interval.");
+            }
+            catch (InvalidDataException) { }
+        }
+        var reopened = await store.LoadAsync();
+        Equal(7, reopened.BeepIntervalMinutes);
+        Equal("example.com", reopened.Websites.Single());
+    }
+    finally { directory.Delete(recursive: true); }
 }
 
 static int Count(string source, string value)

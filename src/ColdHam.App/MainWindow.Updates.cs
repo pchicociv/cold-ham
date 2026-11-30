@@ -41,7 +41,7 @@ public partial class MainWindow
         if (_updateCancellation.IsCancellationRequested) return;
         UpdateUpdateStatus();
         // A visible window may contain ongoing edits or a modal confirmation.
-        if (!IsVisible) TryInstallUpdate();
+        if (!IsVisible && !_beepTimer.IsEnabled) TryInstallUpdate();
     }
 
     private async void CheckUpdatesButton_Click(object sender, RoutedEventArgs e) => await CheckUpdatesAsync(force: true);

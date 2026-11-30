@@ -373,3 +373,9 @@ Referencias oficiales: [Chrome: permitir o bloquear URLs](https://support.google
 - Se elimina `BrowserPolicyPage` y su prueba de construcción de argumentos. **Copiar chrome://policy** y **Copiar edge://policy** copian la dirección y muestran instrucciones en Permitidos y Diagnóstico. Los botones no abren ventanas ni procesos. Un portapapeles ocupado produce un aviso con la dirección para introducirla manualmente, sin anunciar éxito falso. Los mensajes usan recursos dinámicos y cambian de idioma junto con la interfaz.
 - La ayuda y el diagnóstico explican pegar la dirección en la barra del navegador, pulsar Intro, recargar políticas y recargar el sitio afectado. La configuración sigue en formato 4 y no se alteran listas, horarios ni políticas.
 - Validación previa a publicación: solución Release compilada y 56/56 pruebas de dominio/integración correctas; la prueba eliminada pertenecía al lanzador retirado. Comprobación WPF aislada y renderizados español/inglés a tamaño normal/mínimo correctos. El fallo de apertura se reprodujo en el Chrome instalado; se comprueba la ruta manual en el navegador real. La compilación local mantiene únicamente los avisos NU1900 de auditoría NuGet inaccesible.
+
+## Pitido periódico
+
+En **Resumen**, la casilla «Emitir un pitido cada» activa un temporizador WPF independiente del bloqueo. El primer pitido de Windows suena al completar el intervalo y se repite aunque la ventana esté en la bandeja. Al volver de una suspensión se omiten los avisos atrasados. Desmarcar la casilla cancela la cuenta.
+
+El campo acepta minutos enteros positivos. Intro o la salida del campo confirman el valor y, si cambia, reinician la cuenta. Un valor inválido muestra un aviso y conserva el intervalo anterior. La configuración local guarda únicamente `BeepIntervalMinutes`, con un minuto como valor predeterminado para instalaciones nuevas y existentes. Cada inicio de la aplicación comienza con la casilla desmarcada.

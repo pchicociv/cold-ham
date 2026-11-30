@@ -108,6 +108,9 @@ public sealed class JsonConfigurationStore
 
     private static void Validate(BlockConfiguration configuration)
     {
+        if (configuration.BeepIntervalMinutes <= 0)
+            throw new InvalidDataException(LocalizedText.Get("InvalidBeepInterval"));
+
         configuration.Language = LocalizedText.NormalizeLanguage(configuration.Language);
         if (configuration.Version != BlockConfiguration.CurrentVersion || configuration.Websites is null || configuration.AllowedWebsites is null || configuration.Applications is null || configuration.Schedule?.Days is null
             || !Enum.IsDefined(configuration.WebsiteMode)

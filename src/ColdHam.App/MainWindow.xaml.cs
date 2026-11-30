@@ -63,6 +63,8 @@ public partial class MainWindow : Window
         ApplicationList.ItemsSource = _applications;
         ActivityList.ItemsSource = _activity;
         _timer.Tick += Timer_Tick;
+        _beepTimer.Tick += BeepTimer_Tick;
+        Closed += (_, _) => _beepTimer.Stop();
         InitializeUpdates();
     }
 
@@ -96,6 +98,7 @@ public partial class MainWindow : Window
             }
 
             PopulateSchedule(_configuration.Schedule);
+            BeepMinutesInput.Text = _configuration.BeepIntervalMinutes.ToString(CultureInfo.InvariantCulture);
             OnlyAllowedWebsitesToggle.IsChecked = _configuration.WebsiteMode == WebsiteBlockingMode.AllowListedSites;
             _loading = false;
             AddActivity(LocalizedText.Format("ConfigurationLoadedFrom", _store.FilePath));
@@ -507,7 +510,7 @@ public partial class MainWindow : Window
         if (_applying || _saving || _loading || (_configurationError is not null && !stopping)) return;
         _applying = true;
         LanguageSelector.IsEnabled = false;
-        MainTabs.IsEnabled = false;
+        UpdateTabAvailability();
         StartButton.IsEnabled = false;
         StopButton.IsEnabled = false;
         AdminBanner.IsEnabled = false;
@@ -623,7 +626,6 @@ public partial class MainWindow : Window
         finally
         {
             _applying = false;
-            MainTabs.IsEnabled = true;
             AdminBanner.IsEnabled = true;
             UpdateStatus();
         }
@@ -717,6 +719,12 @@ public partial class MainWindow : Window
         if (_loadFailed || _saving) return false;
         _saving = true;
         UpdateStatus();
+        try { return await PersistConfigurationAsync(); }
+        finally { _saving = false; UpdateStatus(); }
+    }
+
+    private async Task<bool> PersistConfigurationAsync()
+    {
         CopyRulesToConfiguration();
         try
         {
@@ -730,7 +738,16 @@ public partial class MainWindow : Window
             ReportOnce(_configurationError);
             return false;
         }
-        finally { _saving = false; UpdateStatus(); }
+    }
+
+    private void UpdateTabAvailability()
+    {
+        foreach (System.Windows.Controls.TabItem tab in MainTabs.Items)
+        {
+            tab.IsEnabled = !_loadFailed || ReferenceEquals(tab, DiagnosticsTab);
+            if (tab.Content is UIElement content)
+                content.IsEnabled = !_loading && (ReferenceEquals(tab, OverviewTab) || (!_applying && !_saving));
+        }
     }
 
     private void UpdateStatus()
@@ -782,9 +799,7 @@ public partial class MainWindow : Window
         SessionMinutesInput.IsEnabled = StartButton.IsEnabled;
         EndSessionButton.IsEnabled = !_applying && !_saving && state.ManualActive;
         StopButton.IsEnabled = !_applying && !_saving && (state.ManualActive || _configuration.Schedule.Enabled || _effectiveActive || _hostsError is not null || _loadFailed);
-        MainTabs.IsEnabled = !_applying && !_saving;
-        foreach (System.Windows.Controls.TabItem tab in MainTabs.Items)
-            tab.IsEnabled = !_loadFailed || ReferenceEquals(tab, DiagnosticsTab);
+        UpdateTabAvailability();
         LanguageSelector.IsEnabled = !_loading && !_applying && !_saving && !_loadFailed;
         AdminBanner.IsEnabled = !_applying && !_saving;
         RecoveryText.Text = string.Join("\n", new[] { _configurationError, _hostsError, _applicationError, _recoveryMessage,

@@ -74,31 +74,37 @@
         </Border>
 
         <TabControl Grid.Row="2" x:Name="MainTabs" Margin="20,16,20,0">
-            <TabItem Header="{DynamicResource Overview}">
-                <Grid Margin="24">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <StackPanel>
+            <TabItem x:Name="OverviewTab" Header="{DynamicResource Overview}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" IsEnabled="False">
+                    <StackPanel Margin="24">
                         <TextBlock Text="{DynamicResource CurrentConfiguration}" FontSize="18" FontWeight="SemiBold" />
                         <TextBlock x:Name="SummaryText" FontSize="15" Margin="0,8,0,0" TextWrapping="Wrap" />
                         <TextBlock x:Name="SessionSummaryText" Margin="0,7,0,0" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <StackPanel Margin="0,14,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox x:Name="BeepToggle" Content="{DynamicResource BeepEvery}"
+                                          Checked="BeepToggle_Changed" Unchecked="BeepToggle_Changed" />
+                                <TextBox x:Name="BeepMinutesInput" Width="68" AutomationProperties.Name="{DynamicResource BeepIntervalLabel}"
+                                         KeyDown="BeepMinutesInput_KeyDown" LostFocus="BeepMinutesInput_LostFocus" />
+                                <TextBlock Text="min" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock x:Name="BeepValidationText" Text="{DynamicResource InvalidBeepInterval}" Visibility="Collapsed"
+                                       Foreground="#B42318" Margin="0,4,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                        <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,22,0,0" Padding="0,20,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Scheduling}" FontWeight="SemiBold" />
+                                <TextBlock x:Name="OverviewScheduleText" Margin="0,6,0,0" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,22,0,0" Padding="0,20,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Operation}" FontWeight="SemiBold" />
+                                <TextBlock Margin="0,6,0,0" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" Text="{DynamicResource KeepColdHamOpenToBlockApplications}" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                    <Border Grid.Row="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,22,0,0" Padding="0,20,0,0">
-                        <StackPanel>
-                            <TextBlock Text="{DynamicResource Scheduling}" FontWeight="SemiBold" />
-                            <TextBlock x:Name="OverviewScheduleText" Margin="0,6,0,0" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,22,0,0" Padding="0,20,0,0">
-                        <StackPanel>
-                            <TextBlock Text="{DynamicResource Operation}" FontWeight="SemiBold" />
-                            <TextBlock Margin="0,6,0,0" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" Text="{DynamicResource KeepColdHamOpenToBlockApplications}" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
+                </ScrollViewer>
             </TabItem>
 
             <TabItem Header="{DynamicResource WebsitesTab}">
