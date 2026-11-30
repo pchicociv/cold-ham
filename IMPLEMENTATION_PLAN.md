@@ -381,3 +381,7 @@ En **Resumen**, la casilla «Emitir un pitido cada» activa un temporizador WPF 
 El campo acepta minutos enteros positivos. Intro o la salida del campo confirman el valor y, si cambia, reinician la cuenta. Un valor inválido muestra un aviso y conserva el intervalo anterior. La configuración local guarda únicamente `BeepIntervalMinutes`, con un minuto como valor predeterminado para instalaciones nuevas y existentes. Cada inicio de la aplicación comienza con la casilla desmarcada.
 
 En 1.0.6, **Resumen** muestra los minutos y segundos restantes durante la cuenta. La pantalla y la reproducción comparten el mismo reloj monotónico. Si se retrasa el temporizador, se emite un solo aviso y empieza un intervalo completo. Se guarda también el sonido elegido. El reloj digital de dos pulsos es el predeterminado. El tono suave, la campanilla y las tres notas ascendentes también se incluyen como WAV en el ejecutable administrado de la aplicación. La quinta opción conserva el sonido de Windows. **Probar sonido** reproduce la selección con la cuenta activa o detenida.
+
+## Volumen del pitido en 1.0.7
+
+En **Resumen**, el control de volumen ajusta la reproducción de las muestras y los avisos entre el 0 % y el 100 %. Se guarda el porcentaje en la configuración local después de terminar el ajuste. Los perfiles anteriores comienzan al 100 %. La cuenta atrás continúa incluso en silencio. El reproductor WPF aplica el nivel solo a su propia salida y utiliza el sonido del esquema del usuario para el aviso de Windows.

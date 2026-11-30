@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.IO;
-using System.Media;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -13,8 +11,9 @@ public partial class MainWindow
 {
     private readonly DispatcherTimer _beepTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly BeepCountdown _beepCountdown = new(TimeProvider.System);
-    private readonly SoundPlayer _beepPlayer = new();
-    private BeepSound? _loadedBeepSound;
+    private readonly BeepAudioPlayer _beepPlayer;
+    private readonly DispatcherTimer _volumeSaveTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
+    private Task _volumeSave = Task.CompletedTask;
 
     private void RestartBeepCountdown()
     {
@@ -52,34 +51,24 @@ public partial class MainWindow
         UpdateStatus();
     }
 
-    private void PlaySelectedBeep()
+    private void BeepVolumeSlider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        var sound = _configuration.BeepSound;
-        if (sound == BeepSound.Windows)
-        {
-            SystemSounds.Beep.Play();
-            return;
-        }
-
-        try
-        {
-            if (_loadedBeepSound != sound)
-            {
-                var stream = typeof(MainWindow).Assembly.GetManifestResourceStream($"ColdHam.App.Assets.Sounds.{sound}.wav")
-                    ?? throw new FileNotFoundException($"{sound}.wav");
-                _loadedBeepSound = null;
-                _beepPlayer.Stream?.Dispose();
-                _beepPlayer.Stream = stream;
-                _beepPlayer.Load();
-                _loadedBeepSound = sound;
-            }
-            _beepPlayer.Play();
-        }
-        catch (Exception error) when (error is IOException or InvalidOperationException or TimeoutException)
-        {
-            ReportOnce(LocalizedText.Format("BeepPlaybackFailed", error.Message));
-        }
+        if (_loading || _loadFailed) return;
+        _configuration.BeepVolumePercent = (int)Math.Round(e.NewValue);
+        _beepPlayer.SetVolume(_configuration.BeepVolumePercent);
+        _volumeSaveTimer.Stop();
+        _volumeSaveTimer.Start();
     }
+
+    private async void VolumeSaveTimer_Tick(object? sender, EventArgs e)
+    {
+        _volumeSaveTimer.Stop();
+        _volumeSave = PersistConfigurationAsync();
+        await _volumeSave;
+        UpdateStatus();
+    }
+
+    private void PlaySelectedBeep() => _beepPlayer.Play(_configuration.BeepSound, _configuration.BeepVolumePercent);
 
     private void BeepToggle_Changed(object sender, RoutedEventArgs e) => RestartBeepCountdown();
 

@@ -14,6 +14,8 @@ public sealed class BlockConfiguration
 
     public BeepSound BeepSound { get; set; } = BeepSound.DigitalWatch;
 
+    public int BeepVolumePercent { get; set; } = 100;
+
     public List<string> Websites { get; set; } = [];
 
     public List<string> AllowedWebsites { get; set; } = [];

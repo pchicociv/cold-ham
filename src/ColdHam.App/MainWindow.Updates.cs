@@ -66,7 +66,7 @@ public partial class MainWindow
             WebRulesRemoved: _appliedWebRules == string.Empty,
             HasErrors: _loadFailed || _configurationError is not null || _hostsError is not null
                 || _applicationError is not null || _recoveryMessage is not null,
-            HasUnsavedInput: unsaved,
+            HasUnsavedInput: unsaved || _volumeSaveTimer.IsEnabled || !_volumeSave.IsCompleted,
             Exiting: _allowClose || _suppressEnforcementForExit || _updateCancellation.IsCancellationRequested));
     }
 

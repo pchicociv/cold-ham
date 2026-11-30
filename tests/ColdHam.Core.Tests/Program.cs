@@ -27,6 +27,7 @@ var tests = new (string Name, Func<Task> Run)[]
     ("accepts positive whole-minute beep intervals", ValidateBeepInterval),
     ("tracks time to the next beep and skips missed repeats", TestBeepCountdown),
     ("loads old settings and persists only valid beep intervals", PersistBeepInterval),
+    ("remembers beep volume and preserves settings when upgrading", PersistBeepVolume),
     ("preserves hosts content exactly", ReliabilityTests.ExactHostsContent),
     ("rejects ambiguous hosts markers", ReliabilityTests.InvalidMarkers),
     ("preserves hosts bytes and encoding", ReliabilityTests.HostsBytes),
@@ -270,6 +271,30 @@ static async Task PersistBeepInterval()
         Equal(BeepSound.DigitalWatch, fallback.BeepSound);
         Equal(7, fallback.BeepIntervalMinutes);
         Equal("example.com", fallback.Websites.Single());
+    }
+    finally { directory.Delete(recursive: true); }
+}
+
+static async Task PersistBeepVolume()
+{
+    var directory = Directory.CreateTempSubdirectory("ColdHam.Volume.");
+    try
+    {
+        var path = Path.Combine(directory.FullName, "settings.json");
+        var store = new JsonConfigurationStore(path);
+        await File.WriteAllTextAsync(path, """{"Version":4,"BeepSound":2,"BeepIntervalMinutes":5,"Websites":["example.com"]}""");
+        var configuration = await store.LoadAsync();
+        Equal(100, configuration.BeepVolumePercent);
+        foreach (var (value, expected) in new[] { (0, 0), (37, 37), (100, 100), (-1, 0), (101, 100) })
+        {
+            configuration.BeepVolumePercent = value;
+            await store.SaveAsync(configuration);
+            configuration = await store.LoadAsync();
+            Equal(expected, configuration.BeepVolumePercent);
+            Equal(BeepSound.Bell, configuration.BeepSound);
+            Equal(5, configuration.BeepIntervalMinutes);
+            Equal("example.com", configuration.Websites.Single());
+        }
     }
     finally { directory.Delete(recursive: true); }
 }

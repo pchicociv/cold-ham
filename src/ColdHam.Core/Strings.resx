@@ -985,4 +985,5 @@ Se permitirán el dominio exacto y su variante www, sin otros subdominios. Solo 
   <data name="WindowsSound" xml:space="preserve"><value>Aviso de Windows</value></data>
   <data name="PreviewBeep" xml:space="preserve"><value>Probar sonido</value></data>
   <data name="BeepPlaybackFailed" xml:space="preserve"><value>No se pudo reproducir el sonido. {0}</value></data>
+  <data name="BeepVolumeLabel" xml:space="preserve"><value>Volumen</value></data>
 </root>

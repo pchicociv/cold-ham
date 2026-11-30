@@ -985,4 +985,5 @@ The exact domain and its www variant will be allowed, without other subdomains. 
   <data name="WindowsSound" xml:space="preserve"><value>Windows notification</value></data>
   <data name="PreviewBeep" xml:space="preserve"><value>Preview sound</value></data>
   <data name="BeepPlaybackFailed" xml:space="preserve"><value>Could not play the sound. {0}</value></data>
+  <data name="BeepVolumeLabel" xml:space="preserve"><value>Volume</value></data>
 </root>

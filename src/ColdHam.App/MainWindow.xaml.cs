@@ -57,6 +57,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        _beepPlayer = new(message => ReportOnce(LocalizedText.Format("BeepPlaybackFailed", message)));
         InitializeComponent();
         WebsiteList.ItemsSource = _websites;
         AllowedWebsiteList.ItemsSource = _allowedWebsites;
@@ -64,10 +65,11 @@ public partial class MainWindow : Window
         ActivityList.ItemsSource = _activity;
         _timer.Tick += Timer_Tick;
         _beepTimer.Tick += BeepTimer_Tick;
+        _volumeSaveTimer.Tick += VolumeSaveTimer_Tick;
         Closed += (_, _) =>
         {
             _beepTimer.Stop();
-            _beepPlayer.Stream?.Dispose();
+            _volumeSaveTimer.Stop();
             _beepPlayer.Dispose();
         };
         InitializeUpdates();
@@ -105,6 +107,7 @@ public partial class MainWindow : Window
             PopulateSchedule(_configuration.Schedule);
             BeepMinutesInput.Text = _configuration.BeepIntervalMinutes.ToString(CultureInfo.InvariantCulture);
             BeepSoundSelector.SelectedValue = _configuration.BeepSound;
+            BeepVolumeSlider.Value = _configuration.BeepVolumePercent;
             OnlyAllowedWebsitesToggle.IsChecked = _configuration.WebsiteMode == WebsiteBlockingMode.AllowListedSites;
             _loading = false;
             AddActivity(LocalizedText.Format("ConfigurationLoadedFrom", _store.FilePath));
