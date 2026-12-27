@@ -9,10 +9,33 @@ internal static class BrowserPolicyTests
         Check(patterns.Contains("http://.example.com") && patterns.Contains("https://.www.example.com"), "Allow HTTP and HTTPS for the exact domain and www.");
         Check(patterns.Length == 8 && !patterns.Contains("*"), "Duplicates must not broaden allow rules.");
         Check(patterns.Contains("devtools://*"), "DevTools must remain accessible when a website is allowed.");
-        Check(BrowserPolicyPlan.BuildAllowlist([]).SequenceEqual(new[] { "chrome://*", "edge://*", "chrome-untrusted://*", "devtools://*" }), "Empty list must preserve only internal browser pages and DevTools, without allowing websites.");
+        Check(BrowserPolicyPlan.BuildAllowlist([]).SequenceEqual(new[] { "chrome://*", "chrome-untrusted://*", "devtools://*" }), "Empty list must preserve only internal browser pages and DevTools, without allowing websites.");
         Check(BrowserPolicyPlan.BuildAllowlist(Enumerable.Range(1, 249).Select(i => $"site{i}.com")).Length == BrowserPolicyPlan.MaximumEntries, "Policy limit must include the DevTools exception after domain expansion.");
         Expect<InvalidDataException>(() => BrowserPolicyPlan.BuildAllowlist(Enumerable.Range(1, 250).Select(i => $"site{i}.com")));
         return Task.CompletedTask;
+    }
+
+    public static async Task BlobDownloads()
+    {
+        using var fixture = new Fixture();
+        await fixture.Manager.ApplyAsync(["*.chatgpt.com"]);
+        var paths = BrowserPolicyManager.PolicyPaths.Where(path => path.EndsWith("URLAllowlist", StringComparison.Ordinal)).ToArray();
+        foreach (var path in paths)
+        {
+            var internalPage = path.Contains("Google", StringComparison.Ordinal) ? "chrome://*" : "edge://*";
+            var values = fixture.Registry.Read(path).Values.Cast<string>().ToArray();
+            string[] expected = [internalPage, "chrome-untrusted://*", "devtools://*", "blob://*", "http://chatgpt.com", "https://chatgpt.com"];
+            Check(values.Length == expected.Length && values.ToHashSet().SetEquals(expected),
+                "Allow browser-generated downloads without introducing external domains or other protocols.");
+        }
+        Check((await fixture.Manager.InspectAsync(true, ["*.chatgpt.com"])).Entries.All(entry => entry.MatchesExpected),
+            "Diagnostics must compare each browser against its own policy.");
+        await fixture.Manager.ApplyAsync([]);
+        Check(paths.All(path => !fixture.Registry.Read(path).Values.Contains("blob://*")),
+            "Clearing allowed sites must withdraw the blob exception.");
+        await fixture.Manager.ApplyAsync(["example.com"]);
+        await new BrowserPolicyManager(fixture.Registry, fixture.Journal).RemoveAsync();
+        Check(paths.All(path => fixture.Registry.Read(path).Count == 0), "Recovery must clear both blob exceptions.");
     }
 
     public static async Task Lifecycle()

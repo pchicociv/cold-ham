@@ -385,3 +385,11 @@ En 1.0.6, **Resumen** muestra los minutos y segundos restantes durante la cuenta
 ## Volumen del pitido en 1.0.7
 
 En **Resumen**, el control de volumen ajusta la reproducción de las muestras y los avisos entre el 0 % y el 100 %. Se guarda el porcentaje en la configuración local después de terminar el ajuste. Los perfiles anteriores comienzan al 100 %. La cuenta atrás continúa incluso en silencio. El reproductor WPF aplica el nivel solo a su propia salida y utiliza el sonido del esquema del usuario para el aviso de Windows.
+
+## Descargas de archivos generados en el navegador en 1.0.8
+
+En **Solo sitios permitidos**, `BrowserPolicyPlan` añade `blob://*` cuando hay al menos un sitio permitido. Chromium [comprueba la URL de descarga](https://raw.githubusercontent.com/chromium/chromium/main/chrome/browser/download/chrome_download_manager_delegate.cc) aunque la página ya haya obtenido el archivo por HTTP. La excepción cubre el esquema completo, incluidas las URL de objetos creadas por pestañas abiertas. No añade dominios HTTP/HTTPS ni permisos para `data:` o `file:`. Se retira con la última entrada o al desactivar el bloqueo.
+
+`BrowserPolicyManager` genera las mismas reglas para aplicar y diagnosticar. Cada navegador conserva su propia página interna (`chrome://*` o `edge://*`), `chrome-untrusted://*` y `devtools://*`. Con `blob://*` siguen siendo cuatro excepciones para listas no vacías. Se mantienen los límites anteriores, el formato de configuración y la retirada mediante el diario de propiedad.
+
+Prueba local con Chrome for Testing 159 en un perfil temporal y un PDF de ejemplo. Una página permitida obtiene el PDF con `fetch`, crea una URL de objeto y descarga mediante un enlace con `download`. Con las políticas anteriores, Chrome registra el bloqueo después del HTTP 200. Con las políticas corregidas guarda un PDF idéntico y sigue bloqueando el sitio de control. Al restaurar las políticas anteriores vuelve a fallar. El usuario confirmó la descarga en ChatGPT con la versión portátil corregida. La descarga en Edge queda pendiente de verificación manual.

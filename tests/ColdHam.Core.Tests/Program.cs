@@ -54,6 +54,7 @@ var tests = new (string Name, Func<Task> Run)[]
     ("persists whitelist and migrates older configurations", WhitelistTests.Persistence),
     ("recovers invalid whitelist without activation", WhitelistTests.InvalidConfiguration),
     ("builds bounded exact-host browser allow policies", BrowserPolicyTests.Patterns),
+    ("allows and removes local blob downloads without adding websites", BrowserPolicyTests.BlobDownloads),
     ("applies bounded subdomain browser policies and removes broader permissions", BrowserPolicyTests.SubdomainPolicies),
     ("applies deny-all and updates allowed sites reversibly", BrowserPolicyTests.Lifecycle),
     ("refuses existing user and machine browser policies", BrowserPolicyTests.ExistingPolicies),

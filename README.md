@@ -54,6 +54,8 @@ In **Allowed**, select **Include all subdomains** before adding a domain, or ent
 
 Settings use version 4 to preserve this distinction. Earlier settings migrate without expanding permissions; older app versions cannot read the new settings format.
 
+When at least one website is allowed, Cold Ham also permits `blob://*`. Some web apps fetch a PDF or other file successfully and then save it using a browser-generated `blob:` URL. Chromium can block that second step even when the network panel shows HTTP 200. This exception applies to the whole `blob:` scheme, including content from already open tabs. It adds no HTTP or HTTPS domains. Clearing the list removes the exception.
+
 This mode does not cover other browsers, other applications, or Edge profiles using personal Microsoft accounts. Internal browser pages and developer tools remain available; Cold Ham includes a `devtools://*` exception so its global URL block does not block the developer tools frontend. Separate organization policies can still restrict developer tools. Cold Ham refuses conflicting existing browser URL policies and removes only policy values it owns.
 
 ### Editing rules and troubleshooting

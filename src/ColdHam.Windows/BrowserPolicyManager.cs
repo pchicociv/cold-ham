@@ -25,9 +25,17 @@ public sealed class BrowserPolicyManager
         _journalPath = journalPath ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ColdHam", "browser-policy-journal.json");
     }
 
+    private static Dictionary<string, string[]> BuildPolicies(IEnumerable<string> allowedWebsites)
+    {
+        var websites = allowedWebsites.ToArray();
+        return PolicyPaths.ToDictionary(path => path, path =>
+            path.EndsWith("URLBlocklist", StringComparison.Ordinal) ? new[] { "*" }
+                : BrowserPolicyPlan.BuildAllowlist(websites, forEdge: path.Contains(@"\Microsoft\Edge\", StringComparison.Ordinal)));
+    }
+
     public async Task ApplyAsync(IEnumerable<string> allowedWebsites)
     {
-        var allowlist = BrowserPolicyPlan.BuildAllowlist(allowedWebsites);
+        var policies = BuildPolicies(allowedWebsites);
         await _gate.WaitAsync();
         try
         {
@@ -42,7 +50,7 @@ public sealed class BrowserPolicyManager
             }
 
             var next = PolicyPaths.ToDictionary(path => path, path =>
-                (path.EndsWith("URLBlocklist", StringComparison.Ordinal) ? new[] { "*" } : allowlist)
+                policies[path]
                 .Select((value, index) => (value, name: (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)))
                 .ToDictionary(pair => pair.name, pair => pair.value));
 
@@ -80,7 +88,7 @@ public sealed class BrowserPolicyManager
     /// <summary>Reads a snapshot only; never repairs policies or removes the recovery journal.</summary>
     public async Task<BrowserPolicyInspection> InspectAsync(bool expectActive, IEnumerable<string> allowedWebsites)
     {
-        var allowlist = expectActive ? BrowserPolicyPlan.BuildAllowlist(allowedWebsites) : [];
+        var policies = expectActive ? BuildPolicies(allowedWebsites) : null;
         await _gate.WaitAsync();
         try
         {
@@ -92,7 +100,7 @@ public sealed class BrowserPolicyManager
                 var owned = journal.GetValueOrDefault(path) ?? [];
                 var machine = _registry.HasMachinePolicy(path);
                 var foreign = current.Count(pair => !owned.TryGetValue(pair.Key, out var value) || !Equals(value, pair.Value));
-                var expected = !expectActive ? [] : path.EndsWith("URLBlocklist", StringComparison.Ordinal) ? new[] { "*" } : allowlist;
+                var expected = policies?[path] ?? [];
                 // Compare semantics: registry numbering/order is not part of the URL policy.
                 var matches = current.Count == expected.Length
                     && current.Values.All(value => value is string)

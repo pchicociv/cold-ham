@@ -4,20 +4,26 @@ public static class BrowserPolicyPlan
 {
     public const int MaximumEntries = 1000;
 
-    public static string[] BuildAllowlist(IEnumerable<string> websites)
+    public static string[] BuildAllowlist(IEnumerable<string> websites, bool forEdge = false)
     {
-        // Preserve internal browser pages, including the DevTools frontend, which
-        // uses its own scheme and would otherwise be blocked by URLBlocklist = *.
-        // Website exceptions cover only HTTP(S), with subdomains only when opted in.
-        var patterns = new[] { "chrome://*", "edge://*", "chrome-untrusted://*", "devtools://*" }
-            .Concat(websites.Select(AllowedWebsiteRule.Parse)
-                .SelectMany(rule => rule.BrowserHostFilters)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Order(StringComparer.OrdinalIgnoreCase)
-                .SelectMany(host => new[] { $"http://{host}", $"https://{host}" }))
+        var hosts = websites.Select(AllowedWebsiteRule.Parse)
+            .SelectMany(rule => rule.BrowserHostFilters)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Order(StringComparer.OrdinalIgnoreCase)
             .ToArray();
-        if (patterns.Length > MaximumEntries)
+        // Keep four reserved slots even for previously saved lists at the limit.
+        // Each browser needs only its own internal page scheme.
+        List<string> patterns = [forEdge ? "edge://*" : "chrome://*", "chrome-untrusted://*", "devtools://*"];
+        // Chromium checks the final blob URL separately when saving a fetched file.
+        // This scheme has no host to match against the HTTP(S) exceptions.
+        if (hosts.Length > 0) patterns.Add("blob://*");
+        foreach (var host in hosts)
+        {
+            patterns.Add($"http://{host}");
+            patterns.Add($"https://{host}");
+        }
+        if (patterns.Count > MaximumEntries)
             throw new InvalidDataException(LocalizedText.Get("TheListExceedsTheChromeAndEdge"));
-        return patterns;
+        return patterns.ToArray();
     }
 }
